@@ -1,5 +1,6 @@
 import socket
 import json
+import serial
 
 def connectSocket():
     global receptor
