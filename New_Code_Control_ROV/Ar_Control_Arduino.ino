@@ -1,0 +1,68 @@
+#include <ArduinoJson.h>
+
+//Note pins are not used yet.
+const int pwmFL = 2;
+const int pwmFR = 3;
+const int pwmBL = 4;
+const int pwmBR = 5;
+const int pwmVL = 6;
+const int pwmVR = 7;
+const int pwmL1 = 8;
+const int pwmL2 = 9;
+const int pwmL3 = 10;
+const int pwmSV = 11;
+const int digA1 = 12;
+const int digA2 = 13;
+
+//Note needs edits after done testing.
+void connectSerial(){
+    Serial.begin(115200);
+    //Serial.setTimeout(1000); Add after done testing.
+    Serial.println("Ready for JSON");
+}
+
+String recieveString(){
+    String rawInputs = Serial.readStringUntil('\n');
+    rawInputs.trim();
+    return rawInputs;
+}
+
+void deserializeInputs(String& inputFile, JsonDocument& finalData){
+    DeserializationError error = deserializeJson(finalData, inputFile);
+    if(error){
+        Serial.println("Deserialization Error");
+    }
+}
+
+//Note Most events will happen in this function.
+void interpretInputs(JsonDocument& data){
+    float leftX = data["left_x"];
+    float leftY = data["left_y"];
+    int aButton = data["a_button"];
+    int bButton = data["b_button"];
+    //Note Only need to print the inputs for inital testing.
+    Serial.print(" leftX: ");
+    Serial.print(leftX);
+    Serial.print(" leftY: ");
+    Serial.print(leftY);
+    Serial.print(" aButton: ");
+    Serial.print(aButton);
+    Serial.print(" bButton: ");
+    Serial.print(bButton);
+}
+
+void setup(){
+    connectSerial();
+}
+
+void loop(){
+    if(Serial.available() > 0){
+        String Inputs = recieveString();
+        if(Inputs.length() > 0){
+            JsonDocument finalData;
+            deserializeInputs(Inputs, finalData);
+            Inputs.clear();
+            interpretInputs(finalData);
+        }
+    }
+}
