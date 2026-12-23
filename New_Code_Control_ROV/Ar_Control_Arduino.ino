@@ -18,7 +18,6 @@ const int digA2 = 13;
 void connectSerial(){
     Serial.begin(115200);
     //Serial.setTimeout(1000); Add after done testing.
-    Serial.println("Ready for JSON");
 }
 
 String recieveString(){
@@ -30,7 +29,7 @@ String recieveString(){
 void deserializeInputs(String& inputFile, JsonDocument& finalData){
     DeserializationError error = deserializeJson(finalData, inputFile);
     if(error){
-        Serial.println("Deserialization Error");
+        //Add something here eventually.
     }
 }
 
@@ -40,15 +39,6 @@ void interpretInputs(JsonDocument& data){
     float leftY = data["left_y"];
     int aButton = data["a_button"];
     int bButton = data["b_button"];
-    //Note Only need to print the inputs for inital testing.
-    Serial.print(" leftX: ");
-    Serial.print(leftX);
-    Serial.print(" leftY: ");
-    Serial.print(leftY);
-    Serial.print(" aButton: ");
-    Serial.print(aButton);
-    Serial.print(" bButton: ");
-    Serial.print(bButton);
 }
 
 void setup(){
@@ -61,7 +51,7 @@ void loop(){
         if(Inputs.length() > 0){
             JsonDocument finalData;
             deserializeInputs(Inputs, finalData);
-            Inputs.clear();
+            Inputs = "";
             interpretInputs(finalData);
         }
     }

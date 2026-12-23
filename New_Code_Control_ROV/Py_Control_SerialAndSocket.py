@@ -43,7 +43,6 @@ try:
     ser = serial.Serial(active_port, 115200, timeout=1)
     print ("connected to port \"/dev/ttyACM0\"")
     time.sleep(2)
-    ser.reset_input_buffer()
     while True:
         try:
             inputs = readInputs()
