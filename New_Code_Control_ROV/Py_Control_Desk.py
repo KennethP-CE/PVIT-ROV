@@ -2,15 +2,37 @@ import pygame
 import time
 import socket
 import json
+import math
+
+blank_inputs = {
+        "left_x": 0,
+        "left_y": 0,
+        "right_x": 0,
+        "right_y": 0,
+        "a_button": 0,
+        "b_button": 0,
+        "x_button": 0,
+        "y_button": 0,
+        "left_button": 0,
+        "right_button": 0
+}
+counter = 0
+deadzoneVal = .15
+wait = .05
+printTime = 3
+
+def restartPygame():
+    pygame.quit()
 
 def connectController():
-    pygame.init()
-    pygame.joystick.init()
     while True:
+        pygame.init()
+        pygame.joystick.init()
         count = pygame.joystick.get_count()
         if count == 0:
             print("No controllers detected")
-            time.sleep(1)
+            restartPygame()
+            input("type something once the controller is plugged in. ")
         else:
             print("Controller detected")
             global Xbox 
@@ -27,9 +49,13 @@ def connectSocket():
     print("Connected to pi")
 
 def deadzone(axis):
-    if abs(axis) < 0.15:
+    if abs(axis) < deadzoneVal:
         return 0
-    else:
+    elif(axis > 0):
+        axis = (axis - deadzoneVal)/(1 - deadzoneVal)
+        return axis
+    elif(axis < 0):
+        axis = (axis + deadzoneVal)/(1 - deadzoneVal)
         return axis
 
 def collectInputs():
@@ -62,8 +88,12 @@ def sendInputs(m):
     message = m
     json_message = json.dumps(message)
     data = json_message.encode("utf-8")
-    pi.send(data)
-    print("Sent: ", message)
+    try:      
+        pi.send(data)
+        if(counter == 0):
+            print("Sent: ", message)
+    except OSError:
+        print("OS Error")
 
 def finishProgram():
     pygame.quit()
@@ -73,8 +103,17 @@ connectController()
 connectSocket()
 try:
     while True:
-        inputs = collectInputs()
-        sendInputs(inputs)
-        time.sleep(0.05)
+        try:
+            inputs = collectInputs()
+            sendInputs(inputs)
+            time.sleep(wait)
+        except pygame.error:
+            print("Pygame Error")
+            sendInputs(blank_inputs)
+            connectController()
+            time.sleep(wait)
+        counter = counter + wait
+        if(counter > printTime):
+            counter = 0
 except KeyboardInterrupt:
     finishProgram()
