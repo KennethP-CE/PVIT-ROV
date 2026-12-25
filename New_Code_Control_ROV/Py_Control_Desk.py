@@ -60,10 +60,10 @@ def deadzone(axis):
 
 def collectInputs():
     pygame.event.pump()
-    lx = deadzone(round(Xbox.get_axis(0), 2))
-    ly = deadzone(-1*round(Xbox.get_axis(1), 2))
-    rx = deadzone(round(Xbox.get_axis(2), 2))
-    ry = deadzone(-1*round(Xbox.get_axis(3), 2))
+    lx = round(deadzone(Xbox.get_axis(0)), 2)
+    ly = round(deadzone(-1*Xbox.get_axis(1)), 2)
+    rx = round(deadzone(Xbox.get_axis(2)), 2)
+    ry = round(deadzone(-1*Xbox.get_axis(3)), 2)
     ab = Xbox.get_button(0)
     bb = Xbox.get_button(1)
     xb = Xbox.get_button(2)
